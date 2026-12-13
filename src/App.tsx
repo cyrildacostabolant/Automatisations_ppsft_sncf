@@ -230,6 +230,7 @@ export default function App() {
                 onMarkTabOpened={handleMarkTabOpened}
                 onResetTabs={handleResetTabs}
                 onOpenBypassModal={() => setIsPopupGuideOpen(true)}
+                onShowNotification={showNotification}
                 onChangeLaunchMode={(mode) => setWorkflow((prev) => ({ ...prev, launchMode: mode }))}
                 onChangeDelay={(delay) => setWorkflow((prev) => ({ ...prev, delayBetweenTabsMs: delay }))}
                 openedCount={openedCount}

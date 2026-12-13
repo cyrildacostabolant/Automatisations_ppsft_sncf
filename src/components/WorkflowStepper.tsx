@@ -5,11 +5,10 @@ import {
   Zap,
   Clock,
   Layers,
-  ShieldCheck,
   RotateCcw,
-  MousePointerClick,
 } from 'lucide-react';
 import { ErpTab, LaunchMode } from '../types';
+import { NoPopupControls } from './NoPopupControls';
 
 interface WorkflowStepperProps {
   tabs: ErpTab[];
@@ -19,6 +18,7 @@ interface WorkflowStepperProps {
   onMarkTabOpened: (tabId: number) => void;
   onResetTabs: () => void;
   onOpenBypassModal: () => void;
+  onShowNotification: (msg: string) => void;
   onChangeLaunchMode: (mode: LaunchMode) => void;
   onChangeDelay: (delay: number) => void;
   openedCount: number;
@@ -32,12 +32,12 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
   onMarkTabOpened,
   onResetTabs,
   onOpenBypassModal,
+  onShowNotification,
   onChangeLaunchMode,
   onChangeDelay,
   openedCount,
 }) => {
   const allOpened = openedCount === tabs.length;
-  const nextTab = tabs.find((t) => !t.opened);
 
   return (
     <div className="space-y-6">
@@ -66,55 +66,15 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
               Ouvrir directement les {tabs.length} onglets PeopleSoft
             </button>
 
-            {/* Zone Sans Popup (Blocage Admin) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              {nextTab ? (
-                <a
-                  key={nextTab.id}
-                  href={nextTab.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => {
-                    const idToMark = nextTab.id;
-                    setTimeout(() => onMarkTabOpened(idToMark), 0);
-                  }}
-                  onAuxClick={(e) => {
-                    if (e.button === 1) {
-                      const idToMark = nextTab.id;
-                      setTimeout(() => onMarkTabOpened(idToMark), 0);
-                    }
-                  }}
-                  className="bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 text-xs sm:text-sm"
-                  title="Astuce : Maintenez Ctrl + Clic pour ouvrir en arrière-plan sans quitter cette page"
-                >
-                  <MousePointerClick className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span className="truncate">
-                    Sans popup ({openedCount + 1}/{tabs.length}) : {nextTab.code}
-                  </span>
-                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                </a>
-              ) : (
-                <button
-                  onClick={onResetTabs}
-                  className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer"
-                >
-                  <RotateCcw className="w-4 h-4 text-emerald-600" />
-                  Séquence terminée &bull; Réinitialiser ({tabs.length}/{tabs.length})
-                </button>
-              )}
-
-              <button
-                onClick={onOpenBypassModal}
-                className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer"
-              >
-                <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0" />
-                Pop-ups bloqués ? Tout ouvrir (Favoris / .bat)
-              </button>
-            </div>
-
-            <p className="text-[11px] text-slate-400 font-medium">
-              Astuce sans popup : maintenez <kbd className="px-1 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-mono">Ctrl</kbd> + cliquez sur le bouton noir ci-dessus {tabs.length} fois de suite (ou utilisez l&apos;export Favoris / script .bat).
-            </p>
+            <NoPopupControls
+              tabs={tabs}
+              openedCount={openedCount}
+              moduleTitle="Forcer Sourcing DA"
+              onMarkTabOpened={onMarkTabOpened}
+              onResetTabs={onResetTabs}
+              onOpenBypassModal={onOpenBypassModal}
+              onShowNotification={onShowNotification}
+            />
           </div>
 
           {/* Barre d'état & Options d'ouverture */}
