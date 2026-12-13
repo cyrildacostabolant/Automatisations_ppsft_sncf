@@ -7,7 +7,7 @@ import { QuickCopyBar } from './components/QuickCopyBar';
 import { SqlQueryGenerator } from './components/SqlQueryGenerator';
 import { VendorCodification } from './components/VendorCodification';
 import { PopupGuideModal } from './components/PopupGuideModal';
-import { ShieldAlert, CheckCircle2, Database, Building2 } from 'lucide-react';
+import { CheckCircle2, Database, Building2 } from 'lucide-react';
 
 export default function App() {
   const [activeAutomationTab, setActiveAutomationTab] = useState<'sourcing_da' | 'vendor_codification'>('sourcing_da');
@@ -24,7 +24,6 @@ export default function App() {
   });
 
   const [isPopupGuideOpen, setIsPopupGuideOpen] = useState(false);
-  const [popupBlockedWarning, setPopupBlockedWarning] = useState(false);
   const [activeMessage, setActiveMessage] = useState<string | null>(null);
 
   // Helper to get formatted current time
@@ -55,7 +54,7 @@ export default function App() {
     }));
   };
 
-  // Reset only tab opened state (keeps BU / DA / mode)
+  // Reset only tab opened state (keeps BU / DA)
   const handleResetTabs = () => {
     setTabs(INITIAL_ERP_TABS);
     setWorkflow((prev) => ({
@@ -67,82 +66,6 @@ export default function App() {
     showNotification('Séquence Sourcing DA réinitialisée.');
   };
 
-  // Open all tabs via window.open
-  const handleOpenAllTabs = () => {
-    if (workflow.launchMode === 'all_at_once') {
-      let blockedAny = false;
-      const timeStr = getFormattedTime();
-      const openedIds: number[] = [];
-
-      tabs.forEach((tab) => {
-        const win = window.open(tab.url, '_blank');
-        if (!win || win.closed || typeof win.closed === 'undefined') {
-          blockedAny = true;
-        } else {
-          openedIds.push(tab.id);
-        }
-      });
-
-      if (openedIds.length > 0) {
-        setTabs((prevTabs) =>
-          prevTabs.map((t) =>
-            openedIds.includes(t.id) ? { ...t, opened: true, openedAt: timeStr } : t
-          )
-        );
-        setWorkflow((prev) => ({
-          ...prev,
-          openedTabIds: Array.from(new Set([...prev.openedTabIds, ...openedIds])),
-        }));
-      }
-
-      if (blockedAny) {
-        setPopupBlockedWarning(true);
-        setIsPopupGuideOpen(true);
-        showNotification(
-          'Pop-ups bloqués : utilisez l\'export Favoris (.html), le script .bat ou le mode Sans popup.'
-        );
-      } else {
-        setWorkflow((prev) => ({ ...prev, step: 3, connectionStatus: 'connected' }));
-        showNotification(`Les ${tabs.length} onglets PeopleSoft ont été ouverts directement !`);
-      }
-    } else {
-      // Sequential delay mode
-      showNotification(`Ouverture séquentielle des ${tabs.length} onglets (${workflow.delayBetweenTabsMs}ms d'intervalle)...`);
-      let count = 0;
-      let blockedAny = false;
-
-      tabs.forEach((tab, index) => {
-        setTimeout(() => {
-          const win = window.open(tab.url, '_blank');
-          if (!win || win.closed || typeof win.closed === 'undefined') {
-            blockedAny = true;
-          } else {
-            const timeStr = getFormattedTime();
-            setTabs((prev) =>
-              prev.map((t) => (t.id === tab.id ? { ...t, opened: true, openedAt: timeStr } : t))
-            );
-            setWorkflow((prev) => ({
-              ...prev,
-              openedTabIds: Array.from(new Set([...prev.openedTabIds, tab.id])),
-            }));
-          }
-
-          count++;
-          if (count === tabs.length) {
-            if (blockedAny) {
-              setPopupBlockedWarning(true);
-              setIsPopupGuideOpen(true);
-              showNotification('Pop-ups bloqués par votre navigateur. Utilisez la solution Favoris ou Script .bat.');
-            } else {
-              setWorkflow((prev) => ({ ...prev, step: 3, connectionStatus: 'connected' }));
-              showNotification(`Les ${tabs.length} onglets ont été lancés avec succès !`);
-            }
-          }
-        }, index * workflow.delayBetweenTabsMs);
-      });
-    }
-  };
-
   const openedCount = tabs.filter((t) => t.opened).length;
 
   return (
@@ -150,30 +73,6 @@ export default function App() {
       <div>
         {/* Top Navigation & Title Bar */}
         <Header />
-
-        {/* Popup Blocked Warning Alert Banner */}
-        {popupBlockedWarning && (
-          <div className="bg-amber-500 text-white px-4 py-2.5 shadow-md flex items-center justify-between text-xs sm:text-sm font-medium">
-            <div className="max-w-7xl mx-auto flex items-center space-x-2">
-              <ShieldAlert className="w-5 h-5 flex-shrink-0" />
-              <span>
-                Les pop-ups sont bloqués par votre navigateur/administrateur.
-              </span>
-              <button
-                onClick={() => setIsPopupGuideOpen(true)}
-                className="underline hover:text-amber-100 font-bold ml-2 cursor-pointer"
-              >
-                Ouvrir tout automatiquement (Favoris / Script .bat)
-              </button>
-            </div>
-            <button
-              onClick={() => setPopupBlockedWarning(false)}
-              className="text-white hover:text-amber-200 cursor-pointer"
-            >
-              ✕
-            </button>
-          </div>
-        )}
 
         {/* Floating Notification Toast */}
         {activeMessage && (
@@ -224,15 +123,10 @@ export default function App() {
               {/* Direct Workflow Manager */}
               <WorkflowStepper
                 tabs={tabs}
-                launchMode={workflow.launchMode}
-                delayBetweenTabsMs={workflow.delayBetweenTabsMs}
-                onOpenAllTabs={handleOpenAllTabs}
                 onMarkTabOpened={handleMarkTabOpened}
                 onResetTabs={handleResetTabs}
                 onOpenBypassModal={() => setIsPopupGuideOpen(true)}
                 onShowNotification={showNotification}
-                onChangeLaunchMode={(mode) => setWorkflow((prev) => ({ ...prev, launchMode: mode }))}
-                onChangeDelay={(delay) => setWorkflow((prev) => ({ ...prev, delayBetweenTabsMs: delay }))}
                 openedCount={openedCount}
               />
 
@@ -245,10 +139,6 @@ export default function App() {
           ) : (
             <VendorCodification
               onShowNotification={showNotification}
-              onPopupBlocked={() => {
-                setPopupBlockedWarning(true);
-                setIsPopupGuideOpen(true);
-              }}
               onOpenBypassModal={() => setIsPopupGuideOpen(true)}
             />
           )}

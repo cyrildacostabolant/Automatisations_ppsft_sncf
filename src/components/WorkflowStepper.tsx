@@ -3,45 +3,34 @@ import {
   ExternalLink,
   CheckCircle2,
   Zap,
-  Clock,
   Layers,
   RotateCcw,
 } from 'lucide-react';
-import { ErpTab, LaunchMode } from '../types';
+import { ErpTab } from '../types';
 import { NoPopupControls } from './NoPopupControls';
 
 interface WorkflowStepperProps {
   tabs: ErpTab[];
-  launchMode: LaunchMode;
-  delayBetweenTabsMs: number;
-  onOpenAllTabs: () => void;
   onMarkTabOpened: (tabId: number) => void;
   onResetTabs: () => void;
   onOpenBypassModal: () => void;
   onShowNotification: (msg: string) => void;
-  onChangeLaunchMode: (mode: LaunchMode) => void;
-  onChangeDelay: (delay: number) => void;
   openedCount: number;
 }
 
 export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
   tabs,
-  launchMode,
-  delayBetweenTabsMs,
-  onOpenAllTabs,
   onMarkTabOpened,
   onResetTabs,
   onOpenBypassModal,
   onShowNotification,
-  onChangeLaunchMode,
-  onChangeDelay,
   openedCount,
 }) => {
   const allOpened = openedCount === tabs.length;
 
   return (
     <div className="space-y-6">
-      {/* 1. Zone d'action principale : Bouton au-dessus de la séquence des onglets */}
+      {/* 1. Zone d'action principale : Boutons au-dessus de la séquence des onglets */}
       <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
         <div className="max-w-3xl mx-auto flex flex-col items-center text-center">
           {/* Big Icon Circle */}
@@ -53,19 +42,11 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
             Forcer la chaîne de Sourcing DA
           </h2>
           <p className="text-sm text-slate-500 mb-6 max-w-lg">
-            Cliquez sur le bouton ci-dessous pour ouvrir directement les {tabs.length} onglets PeopleSoft dans leur ordre de traitement.
+            Ouvrez les {tabs.length} onglets PeopleSoft sans déclencher le bloqueur de pop-ups grâce au mode flottant, à Ctrl+Clic / Clic molette, ou à l&apos;export Favoris / .bat.
           </p>
 
-          {/* Bouton de lancement direct + Alternatives Sans Popup */}
-          <div className="w-full space-y-3 mb-6">
-            <button
-              onClick={onOpenAllTabs}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold py-4 px-6 rounded-2xl shadow-lg hover:shadow-indigo-500/25 transition-all flex items-center justify-center gap-3 cursor-pointer text-base sm:text-lg group"
-            >
-              <Zap className="w-6 h-6 text-amber-300 group-hover:scale-110 transition-transform" />
-              Ouvrir directement les {tabs.length} onglets PeopleSoft
-            </button>
-
+          {/* Contrôles Sans Popup + Bouton principal */}
+          <div className="w-full mb-6">
             <NoPopupControls
               tabs={tabs}
               openedCount={openedCount}
@@ -77,8 +58,8 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
             />
           </div>
 
-          {/* Barre d'état & Options d'ouverture */}
-          <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-100 text-left">
+          {/* Barre d'état */}
+          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-slate-100 text-left">
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 <div
@@ -128,38 +109,6 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({
                   {allOpened ? 'Séquence terminée' : 'Prêt à lancer'}
                 </span>
               </div>
-            </div>
-
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col justify-center">
-              <div className="flex items-center justify-between text-xs mb-1">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                  Mode
-                </span>
-                <select
-                  value={launchMode}
-                  onChange={(e) => onChangeLaunchMode(e.target.value as LaunchMode)}
-                  className="bg-white font-semibold text-slate-700 px-2 py-0.5 rounded border border-slate-200 cursor-pointer text-xs focus:outline-none"
-                >
-                  <option value="all_at_once">Simultané (1 clic)</option>
-                  <option value="sequential_delay">Avec délai</option>
-                </select>
-              </div>
-              {launchMode === 'sequential_delay' && (
-                <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-200/60">
-                  <span className="text-slate-500 text-[11px] flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-slate-400" /> Délai :
-                  </span>
-                  <select
-                    value={delayBetweenTabsMs}
-                    onChange={(e) => onChangeDelay(Number(e.target.value))}
-                    className="bg-white font-semibold text-slate-700 px-1.5 py-0.5 rounded border border-slate-200 cursor-pointer text-[11px]"
-                  >
-                    <option value={300}>300 ms</option>
-                    <option value={600}>600 ms</option>
-                    <option value={1000}>1 sec</option>
-                  </select>
-                </div>
-              )}
             </div>
           </div>
         </div>

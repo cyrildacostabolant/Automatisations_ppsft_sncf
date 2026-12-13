@@ -48,8 +48,6 @@ export const NoPopupControls: React.FC<NoPopupControlsProps> = ({
   const [pipWindow, setPipWindow] = useState<Window | null>(null);
 
   const nextTab = tabs.find((t) => !t.opened);
-  const isPipApiAvailable =
-    typeof window !== 'undefined' && 'documentPictureInPicture' in window;
   const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
 
   useEffect(() => {
@@ -159,7 +157,35 @@ export const NoPopupControls: React.FC<NoPopupControlsProps> = ({
   };
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
+      {/* Primary Action Button: Ouvrir hors cadre (pour mode flottant) / Mini-lanceur flottant */}
+      {isInIframe ? (
+        <a
+          href={typeof window !== 'undefined' ? window.location.href : '#'}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold py-4 px-6 rounded-2xl shadow-lg hover:shadow-indigo-500/25 transition-all flex items-center justify-center gap-3 cursor-pointer text-base sm:text-lg group"
+          title="Ouvrir l'application dans un onglet dédié pour activer le mini-lanceur flottant toujours au-dessus"
+        >
+          <PictureInPicture2 className="w-6 h-6 text-amber-300 group-hover:scale-110 transition-transform shrink-0" />
+          Ouvrir hors cadre (pour mode flottant)
+        </a>
+      ) : (
+        <button
+          onClick={handleOpenFloatingLauncher}
+          className={`w-full active:scale-[0.99] font-bold py-4 px-6 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-3 cursor-pointer text-base sm:text-lg group ${
+            pipWindow
+              ? 'bg-emerald-600 hover:bg-emerald-700 text-white hover:shadow-emerald-500/25'
+              : 'bg-indigo-600 hover:bg-indigo-700 text-white hover:shadow-indigo-500/25'
+          }`}
+        >
+          <PictureInPicture2 className="w-6 h-6 text-amber-300 group-hover:scale-110 transition-transform shrink-0" />
+          {pipWindow
+            ? 'Fermer le mini-lanceur flottant'
+            : 'Mini-lanceur flottant (toujours au-dessus)'}
+        </button>
+      )}
+
       {/* Row of No-Popup Action Buttons */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
         {nextTab ? (
@@ -202,8 +228,8 @@ export const NoPopupControls: React.FC<NoPopupControlsProps> = ({
         </button>
       </div>
 
-      {/* Stay-on-App Guard & Floating Launcher Bar */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs">
+      {/* Stay-on-App Guard */}
+      <div className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs">
         <label className="flex items-center gap-2 text-slate-700 font-medium cursor-pointer select-none">
           <input
             type="checkbox"
@@ -219,33 +245,6 @@ export const NoPopupControls: React.FC<NoPopupControlsProps> = ({
             Rester sur l&apos;appli (exiger <strong>Ctrl+Clic</strong> ou <strong>Clic molette</strong>)
           </span>
         </label>
-
-        {isPipApiAvailable && (
-          isInIframe ? (
-            <a
-              href={window.location.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-[11px] transition-colors shrink-0"
-              title="Ouvrir l'appli dans un onglet dédié pour activer le mini-lanceur flottant toujours au-dessus"
-            >
-              <PictureInPicture2 className="w-3.5 h-3.5" />
-              Ouvrir hors cadre (pour mode flottant)
-            </a>
-          ) : (
-            <button
-              onClick={handleOpenFloatingLauncher}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold text-[11px] border transition-colors cursor-pointer shrink-0 ${
-                pipWindow
-                  ? 'bg-indigo-600 text-white border-indigo-600'
-                  : 'bg-white hover:bg-indigo-50 text-indigo-700 border-indigo-200'
-              }`}
-            >
-              <PictureInPicture2 className="w-3.5 h-3.5" />
-              {pipWindow ? 'Fermer le mini-lanceur flottant' : 'Mini-lanceur flottant (toujours au-dessus)'}
-            </button>
-          )
-        )}
       </div>
 
       {/* Warning when user left-clicked without Ctrl/Middle-Click while guard is active */}
