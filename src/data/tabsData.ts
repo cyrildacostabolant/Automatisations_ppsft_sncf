@@ -65,6 +65,15 @@ export const INITIAL_ERP_TABS: ErpTab[] = [
     envName: 'FPROD_26',
     opened: false,
   },
+  {
+    id: 8,
+    code: 'PURCHASE_ORDER',
+    name: '8. Gestion Commande d\'Achat (PURCHASE_ORDER)',
+    url: 'https://www.erp.sncf.fr/psp/FPROD/EMPLOYEE/ERP/c/MANAGE_PURCHASE_ORDERS.PURCHASE_ORDER.GBL',
+    description: 'Consultation, modification et suivi complet du bon de commande généré.',
+    envName: 'FPROD',
+    opened: false,
+  },
 ];
 
 export const INITIAL_VENDOR_TABS: ErpTab[] = [
